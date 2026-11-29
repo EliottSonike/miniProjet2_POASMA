@@ -12,6 +12,7 @@ void afficherUsage() {
     std::cout << "Usage : teeshirt.exe <mode>" << std::endl;
     std::cout << "  test   : une partie (graine 1) pour chaque strategie du cours" << std::endl;
     std::cout << "  etape1 : 1000 parties (graines 1 a 1000) pour chaque strategie du cours" << std::endl;
+    std::cout << "  etape2 : 1000 parties pour les strategies du cours + MAJORITE_RECENTE et PATIENT" << std::endl;
 }
 
 void afficherPartie(const std::string& nomStrategie, unsigned int graine, const ResultatPartie& r) {
@@ -81,6 +82,8 @@ int main(int argc, char* argv[]) {
 
     MeilleureRecompenseCumulee mrc;
     Majorite majorite;
+    MajoriteRecente majoriteRecente;
+    Patient patient;
 
     if (mode == "test") {
         afficherPartie(mrc.nom(), 1, partie(TAILLE, MAX_TOURS, &mrc, 1));
@@ -88,6 +91,11 @@ int main(int argc, char* argv[]) {
     } else if (mode == "etape1") {
         mesurer(&mrc);
         mesurer(&majorite);
+    } else if (mode == "etape2") {
+        mesurer(&mrc);
+        mesurer(&majorite);
+        mesurer(&majoriteRecente);
+        mesurer(&patient);
     } else {
         afficherUsage();
         return 1;

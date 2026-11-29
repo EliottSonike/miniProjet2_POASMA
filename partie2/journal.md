@@ -73,6 +73,22 @@ On ne garde que des règles qui respectent l'énoncé qui est "Chacun ne voit qu
 
 ### Nouvelles règles (étape 2)
 
+Choix (29/11) : deux règles simples, absentes du cours, qui ne regardent que ce que l'agent a observé lui-même.
+Les deux premières idées (WSLS et imitation du dernier partenaire) ne peuvent pas converger dans ce jeu : voir Impasses.
+Avant de les retenir, un essai rapide (hors du projet) a vérifié qu'elles peuvent converger ; les mesures ci-dessous viennent du programme.
+
+**Majorité récente**
+- Fonctionnement : l'agent porte la couleur qu'il a vue le plus souvent parmi ses 5 derniers partenaires (égalité ou mémoire vide -> il garde sa couleur).
+- Origine : variante de la majorité simple du cours (diapo 49), avec une mémoire courte au lieu de tout l'historique.
+- Devrait bien fonctionner : elle se fie à ce qu'il a vu récemment, donc à la population telle qu'elle est maintenant, pas telle qu'elle était il y a 50 tours -> elle suit plus vite la couleur qui gagne du terrain, convergence peut-être plus rapide que la majorité simple.
+- Devrait mal fonctionner : 5 partenaires, c'est un petit échantillon -> une série de partenaires de la couleur minoritaire peut faire changer l'agent "à tort" ; au départ à 50/50, les agents peuvent changer d'avis souvent -> convergence peut-être moins sûre.
+
+**Patient**
+- Fonctionnement : l'agent change de couleur seulement s'il a perdu ses 2 dernières rencontres ; sinon il garde sa couleur.
+- Origine : variante de Win-Stay Lose-Shift (Nowak et Sigmund, 1993), déjà codée en partie 1 (WSLS), rendue "patiente" : une défaite ne suffit plus pour changer.
+- Devrait bien fonctionner : une défaite peut être de la malchance (un mauvais partenaire), deux de suite indiquent que sa couleur est probablement minoritaire ; les agents de la couleur minoritaire perdent plus souvent, donc changent plus souvent -> la majorité grossit.
+- Devrait mal fonctionner : elle ne regarde que les 2 derniers tours, sans rien savoir de la population ; quand les couleurs sont à 50/50, tout le monde perd souvent et beaucoup d'agents changent en même temps -> risque d'oscillations.
+
 ---
 
 ## 3. Étape 1 : le jeu de base
@@ -133,7 +149,38 @@ Même expérience (capture ci-dessus).
 
 ## 4. Étape 2 : nouvelles règles
 
-### Comparaison avec l'étape 1
+Règles ajoutées : Majorité récente et Patient (description et prédictions : section 2, Impasses pour les règles écartées).
+
+### Comparaison avec l'étape 1 (29/11)
+
+Mêmes paramètres que l'étape 1 : 1000 parties par règle (graines 1 à 1000), N = 100, max 10 000 tours.
+
+Commande : `cd partie2`, `make`, puis `.\teeshirt.exe etape2`
+
+![Étape 2, 1000 graines](captures/Etape2.png)
+
+| Règle | Converge | Tours moyen | Min | Max | Majorité de départ gagne |
+|---|---|---|---|---|---|
+| Plus forte récompense cumulée | 1000 / 1000 | 25,6 | 9 | 101 | 870 / 915 (95,1 %) |
+| Majorité simple | 1000 / 1000 | 25,6 | 9 | 101 | 870 / 915 (95,1 %) |
+| Majorité récente | 1000 / 1000 | 17,7 | 9 | 41 | 865 / 915 (94,5 %) |
+| Patient | 1000 / 1000 | 15,0 | 7 | 40 | 847 / 915 (92,6 %) |
+
+**Laquelle converge le plus vite ?** Patient, puis Majorité récente, puis les règles du cours.
+- Les deux nouvelles règles sont environ 40 % plus rapides, et leur pire cas est 2,5 fois plus court (40 tours au lieu de 101).
+- Pourquoi la majorité du cours est lente : mémoire illimitée -> ce que l'agent a vu au début (quand c'était 50/50) continue de compter ; il faut beaucoup de nouvelles rencontres pour faire basculer son compte (l'inertie prévue en section 2).
+- Majorité récente : elle oublie, elle ne regarde que les 5 derniers partenaires -> elle suit tout de suite la couleur qui gagne du terrain.
+- Patient : pas besoin d'historique. Un agent de la couleur minoritaire perd souvent, donc perd vite 2 fois de suite et change ; plus la minorité est petite, plus ses agents changent vite.
+
+**Laquelle converge le plus sûrement ?**
+- Toutes convergent dans 100 % des parties : elles sont aussi sûres pour atteindre une convention.
+- La différence est dans la couleur qui gagne : la majorité du cours suit le plus souvent la majorité de départ (95,1 %), Patient le moins souvent (92,6 %).
+- Pourquoi : Patient décide sur 2 rencontres seulement, la majorité récente sur 5, la majorité du cours sur tout l'historique -> moins on regarde de rencontres, plus le hasard des premières paires peut renverser une petite majorité de départ.
+- Quelle couleur l'emporte : toujours pas de couleur favorisée (ROUGE gagne 51 à 52 % du temps pour les 4 règles).
+
+**Comparaison avec les prédictions (section 2)** :
+- Majorité récente : "convergence peut-être plus rapide" -> confirmé (17,7 tours contre 25,6). "Peut-être moins sûre" -> pas sur la convergence (100 %), mais un peu plus souvent contre la majorité de départ (94,5 % contre 95,1 %, écart faible).
+- Patient : "la majorité grossit" -> confirmé, c'est la plus rapide. "Risque d'oscillations à 50/50" -> pas d'oscillations qui bloquent (100 % de convergence, max 40 tours) ; l'effet se voit seulement dans les 92,6 %.
 
 ---
 
@@ -158,6 +205,19 @@ Même expérience (capture ci-dessus).
 - Premier choix : gain 1 si même couleur, 0 sinon.
 - Problème : un agent ne cumule des gains que sur la couleur qu'il porte. Il porte ROUGE au départ -> total BLEU = 0, total ROUGE >= 0. BLEU ne dépasse jamais ROUGE, et en cas d'égalité l'agent garde sa couleur -> il garde ROUGE pour toujours, même s'il perd à chaque tour. Personne ne change jamais : aucune convergence possible.
 - La majorité simple n'est pas concernée : elle n'utilise pas les gains, seulement les couleurs vues.
+
+### Étape 2 : WSLS et imitation du dernier partenaire ne peuvent pas converger (29/11, repéré avant de coder)
+
+- Premières idées de nouvelles règles :
+  - WSLS (Win-Stay Lose-Shift, comme en partie 1) : gagné -> garde sa couleur, perdu -> change
+  - imitation : porter la couleur de son dernier partenaire
+- Problème : tout le monde se met à jour en même temps.
+  - paire de même couleur : les deux gagnent / copient la même couleur -> personne ne change
+  - paire ROUGE-BLEU : les deux perdent -> les deux changent (WSLS), ou chacun copie l'autre (imitation) -> ils échangent leurs couleurs
+  - exemple : R R R B, paires (R,R) (R,B) -> R R B R : toujours 3 ROUGE
+- -> le nombre de ROUGE ne change jamais d'un tour à l'autre : on part avec 47 ROUGE, on reste à 47 pour toujours, la partie ne peut jamais converger (sauf si tout le monde a la même couleur dès le départ).
+- Pourquoi WSLS marchait en partie 1 : on rejouait contre le même adversaire, alors qu'ici le partenaire change à chaque tour et les deux perdants changent au même moment.
+- Pistes : ajouter du hasard (changer avec probabilité 1/2), ou rendre la règle "patiente" (changer après 2 défaites de suite) -> choix : règle Patient, plus simple et sans hasard.
 
 ---
 
