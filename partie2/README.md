@@ -46,14 +46,14 @@ Un argument choisit l'expérience. Sauf `test`, chaque expérience joue 1000 par
 | `./teeshirt test` | `.\teeshirt.exe test` | Une partie (graine 1) avec chaque règle du cours |
 | `./teeshirt etape1` | `.\teeshirt.exe etape1` | Étape 1 : les 2 règles du cours (plus forte récompense cumulée, majorité simple) |
 | `./teeshirt etape2` | `.\teeshirt.exe etape2` | Étape 2 : règles du cours + Majorité récente et Patient |
-| `./teeshirt tetus` | `.\teeshirt.exe tetus` | Étape 3 : les 4 règles avec 5 agents ROUGE têtus (ne changent jamais) |
+| `./teeshirt tetus` | `.\teeshirt.exe tetus` | Étape 3 : les 4 règles avec 5 agents ROUGE têtus (ne changent jamais), 1000 tours au maximum |
 | `./teeshirt gains` | `.\teeshirt.exe gains` | Étape 3 : les 4 règles avec 20 agents qui gagnent +2 au lieu de +1 en ROUGE |
 
 Sans argument, le programme affiche la liste des modes.
 
 Pour chaque règle, le programme affiche : le nombre de parties qui convergent, le nombre de tours (moyenne, min, max), combien de fois ROUGE gagne, et combien de fois la couleur majoritaire au départ gagne.
 
-Attention : `tetus` est très long (plusieurs minutes par règle), car une partie des parties ne converge jamais et va jusqu'à 10 000 tours (voir le journal, section Impasses).
+Pour `tetus` le maximum est de 1000 tours au lieu de 10 000 : certaines parties ne convergent jamais et 10 000 tours prenaient plusieurs minutes (voir le journal, section Impasses).
 
 ## Reproductibilité
 

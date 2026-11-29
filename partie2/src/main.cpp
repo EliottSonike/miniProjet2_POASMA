@@ -6,6 +6,7 @@
 
 const int TAILLE = 100;
 const int MAX_TOURS = 10000;
+const int MAX_TOURS_TETUS = 1000;   // voir journal, Impasses : 10 000 tours trop long avec les têtus
 const int NB_GRAINES = 1000;
 
 void afficherUsage() {
@@ -13,7 +14,7 @@ void afficherUsage() {
     std::cout << "  test   : une partie (graine 1) pour chaque strategie du cours" << std::endl;
     std::cout << "  etape1 : 1000 parties (graines 1 a 1000) pour chaque strategie du cours" << std::endl;
     std::cout << "  etape2 : 1000 parties pour les strategies du cours + MAJORITE_RECENTE et PATIENT" << std::endl;
-    std::cout << "  tetus  : etape2 avec 5 agents ROUGE tetus (ne changent jamais)" << std::endl;
+    std::cout << "  tetus  : etape2 avec 5 agents ROUGE tetus (ne changent jamais), max 1000 tours" << std::endl;
     std::cout << "  gains  : etape2 avec 20 agents qui gagnent +2 en ROUGE" << std::endl;
 }
 
@@ -30,17 +31,17 @@ void afficherPartie(const std::string& nomStrategie, unsigned int graine, const 
 }
 
 // Joue les graines 1 à NB_GRAINES avec une stratégie et affiche les mesures
-void mesurer(Strategie* strategie, const Options& options = Options()) {
+void mesurer(Strategie* strategie, const Options& options = Options(), int maxToursPartie = MAX_TOURS) {
     int nbConverge = 0;
     int sommeTours = 0;
-    int minTours = MAX_TOURS;
+    int minTours = maxToursPartie;
     int maxTours = 0;
     int nbRougeGagne = 0;
     int nbAvecMajorite = 0;    // parties où une couleur est majoritaire au départ (pas 50/50)
     int nbMajoriteGagne = 0;   // ... et où c'est elle qui gagne
 
     for (int graine = 1; graine <= NB_GRAINES; graine++) {
-        ResultatPartie r = partie(TAILLE, MAX_TOURS, strategie, graine, options);
+        ResultatPartie r = partie(TAILLE, maxToursPartie, strategie, graine, options);
         if (r.converge) {
             nbConverge++;
             sommeTours += r.nbTours;
@@ -101,10 +102,10 @@ int main(int argc, char* argv[]) {
     } else if (mode == "tetus") {
         Options options;
         options.nbTetus = 5;
-        mesurer(&mrc, options);
-        mesurer(&majorite, options);
-        mesurer(&majoriteRecente, options);
-        mesurer(&patient, options);
+        mesurer(&mrc, options, MAX_TOURS_TETUS);
+        mesurer(&majorite, options, MAX_TOURS_TETUS);
+        mesurer(&majoriteRecente, options, MAX_TOURS_TETUS);
+        mesurer(&patient, options, MAX_TOURS_TETUS);
     } else if (mode == "gains") {
         Options options;
         options.nbPrefereRouge = 20;

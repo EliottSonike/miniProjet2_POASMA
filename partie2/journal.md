@@ -30,13 +30,13 @@ Sommaire :
 
 ### Paramètres
 
-| Paramètre | Valeur | Raison |
-|---|---|---|
-| Taille de la population | 100 | assez grand pour qu'une convention émerge et assez petit pour lancer 1000 parties vite. Pair -> tout le monde joue à chaque tour |
-| Longueur de la mémoire | tout l'historique | la plus forte récompense cumulée est définie sur tout l'historique |
-| Nombre maximal de tours | 10 000 | bien au-dessus des temps attendus -> une partie qui l'atteint est bloquée et non lente |
-| Nombre de graines | 1000 | une proportion est estimée à environ ±3 % près |
-| Gains | +1 / -1 | le cours ne donne pas de valeurs. Avec 1/0 la plus forte récompense cumulée ne change jamais de couleur |
+| Paramètre               | Valeur            | Raison                                                                                                  |
+|-------------------------|-------------------|---------------------------------------------------------------------------------------------------------|
+| Taille de la population | 100               | assez grand pour qu'une convention émerge et assez petit pour lancer 1000 parties vite. Pair -> tout le monde joue à chaque tour |
+| Longueur de la mémoire  | tout l'historique | la plus forte récompense cumulée est définie sur tout l'historique                                      |
+| Nombre maximal de tours | 10 000            | bien au-dessus des temps attendus -> une partie qui l'atteint est bloquée et non lente                  |
+| Nombre de graines       | 1000              | une proportion est estimée à environ ±3 % près                                                          |
+| Gains                   | +1 / -1           | le cours ne donne pas de valeurs. Avec 1/0 la plus forte récompense cumulée ne change jamais de couleur |
 
 ---
 
@@ -172,6 +172,7 @@ Commande : `.\teeshirt.exe etape2`
 - Têtus : 5 agents sur 100 sont ROUGE et ne changent jamais. Tous de la même couleur sinon la convergence serait impossible par définition.
 - Gains asymétriques : 20 agents sur 100 gagnent +2 au lieu de +1 quand ils gagnent en ROUGE. Perdre vaut toujours -1.
 - Le reste ne change pas : 100 agents, 10 000 tours au maximum, graines 1 à 1000, les 4 règles.
+- Après coup : le maximum est passé à 1000 tours pour les têtus seulement (voir Impasses).
 
 ### Prédictions
 
@@ -187,31 +188,44 @@ Commande : `.\teeshirt.exe etape2`
 
 Commandes : `.\teeshirt.exe tetus` et `.\teeshirt.exe gains`
 
-![Étape 3 : tetus (premier bloc) puis gains (4 blocs suivants)](captures/Etape3.png)
-
-Le premier bloc vient de `tetus` et les 4 suivants de `gains`. `tetus` a été arrêté après la première règle car il était trop long (voir Impasses).
+![Étape 3 : tetus puis gains](captures/Etape3.png)
 
 ### Modification 1 : Têtus (29/11)
 
-| Règle                           | Converge    | Tours moyen | Min | Max | ROUGE gagne | Majorité de départ gagne |
-|---------------------------------|-------------|-------------|-----|-----|-------------|--------------------------|
-| Récompense cumulée sans têtus   | 1000 / 1000 | 25,6        |  9  | 101 | 512 / 1000  |                870 / 915 |
-| Récompense cumulée avec 5 têtus | 890 / 1000  | 19,7        |  9  |  91 | 890 / 890   |                668 / 810 |
+Commande : `.\teeshirt.exe tetus` (1000 tours au maximum, voir Impasses)
 
-- La majorité simple n'est pas mesurée. Les têtus ne changent pas les gains donc elle donne les mêmes résultats (démonstration de l'étape 1).
-- Majorité récente et Patient ne sont pas mesurées (voir Impasses).
+![Têtus, max 1000 tours](captures/Tetus.png)
+
+| Règle                 | Converge    | Tours moyen | Min | Max | ROUGE gagne | Majorité de départ gagne |
+|-----------------------|-------------|-------------|-----|-----|-------------|--------------------------|
+| Récompense cumulée    | 890 / 1000  | 19,7        |  9  |  91 | 890 / 890   |                668 / 810 |
+| Majorité simple       | 890 / 1000  | 19,7        |  9  |  91 | 890 / 890   |                668 / 810 |
+| Majorité récente      | 933 / 1000  | 14,7        |  8  |  39 | 933 / 933   |                668 / 851 |
+| Patient               | 834 / 1000  | 13,3        |  6  |  41 | 834 / 834   |                665 / 759 |
+
+Sans têtus (étape 2) toutes les règles convergeaient dans 1000 parties sur 1000.
+
+- La récompense cumulée donne les mêmes chiffres qu'au premier lancement à 10 000 tours (arrêté après cette règle) -> baisser le maximum à 1000 ne change pas les résultats.
+- La majorité simple donne exactement les chiffres de la récompense cumulée. Les têtus ne changent pas les gains donc la démonstration de l'étape 1 tient toujours.
 
 Comparaison avec la prédiction :
-- "Un peu plus vite vers ROUGE" -> confirmé (19,7 tours contre 25,6).
-- "Environ la moitié convergent" -> **faux** : 890 sur 1000 convergent et toutes vers ROUGE.
-- La majorité de départ ne gagne plus que 82 % du temps contre 95 % sans têtus -> les têtus renversent souvent une majorité BLEU.
+- "Un peu plus vite vers ROUGE" -> confirmé pour toutes les règles (19,7 tours contre 25,6 pour la majorité, 13,3 contre 15,0 pour Patient).
+- "Environ la moitié convergent" -> **faux** : entre 834 et 933 parties sur 1000 convergent selon la règle et toutes vers ROUGE.
+- "Patient pourrait faire changer quelques BLEU mais pas assez" -> faux dans l'autre sens. Patient est la règle qui converge le moins (83 %) et Majorité récente celle qui converge le plus (93 %).
+- La majorité de départ ne gagne plus que 82 % du temps contre 95 % sans têtus (règles du cours) -> les têtus renversent souvent une majorité BLEU.
 
 Explication de l'écart :
 - Les 5 têtus sont forcés en ROUGE -> il y a en moyenne 2,5 ROUGE de plus au départ.
 - Surtout tout se joue dans les premiers tours. Quand la population est proche de 50/50 les têtus ne lâchent jamais alors que les autres ROUGE peuvent changer. Ces quelques voix fixes font pencher la majorité vers ROUGE puis l'effet boule de neige fait le reste.
 - La prédiction regardait la situation finale alors que tout se décide au début.
+- Majorité récente ne regarde que ses 5 derniers partenaires -> une rencontre avec un têtu pèse plus lourd dans sa mémoire et elle bascule plus facilement vers ROUGE.
+- Patient ne change qu'après 2 défaites. Un BLEU de la majorité perd rarement 2 fois de suite contre des têtus -> la majorité BLEU tient plus souvent et la partie ne converge pas.
 
 ### Modification 2 : Gains asymétriques (29/11)
+
+Commande : `.\teeshirt.exe gains`
+
+![Gains asymétriques](captures/Gains.png)
 
 | Règle                                  | Converge    | Tours moyen | Min | Max | ROUGE gagne | Majorité de départ gagne |
 |----------------------------------------|-------------|-------------|-----|-----|-------------|--------------------------|
@@ -227,7 +241,7 @@ Comparaison avec la prédiction :
 
 ### Conclusion de l'étape 3
 
-- 5 % de têtus suffisent presque toujours à imposer leur couleur car tout se joue au début.
+- 5 % de têtus suffisent presque toujours à imposer leur couleur car tout se joue au début. Une règle à mémoire courte (Majorité récente) leur cède le plus et une règle patiente (Patient) leur résiste le plus.
 - Avec des gains asymétriques seule la règle qui regarde la valeur des gains est influencée. La couleur préférée gagne plus souvent mais l'accord est plus lent. Les règles qui regardent les couleurs ou les défaites ignorent les préférences.
 
 ---
@@ -248,6 +262,14 @@ Comparaison avec la prédiction :
 - Le nombre de ROUGE ne change donc jamais et la partie ne peut pas converger.
 - En partie 1 WSLS marchait car on rejouait contre le même adversaire.
 - Choix : la règle Patient qui attend 2 défaites de suite.
+
+### Étape 3 : le mode `tetus` est trop long
+
+- Le premier lancement de `.\teeshirt.exe tetus` avec 10 000 tours au maximum a tourné plusieurs minutes. Il a été arrêté après la première règle.
+- Cause : avec les têtus certaines parties ne convergent jamais et vont jusqu'au maximum de tours. La récompense cumulée et la majorité relisent toute la mémoire à chaque tour -> au tour 10 000 chaque agent relit 10 000 cases. Cela fait environ 5 milliards de lectures par partie bloquée.
+- Aux étapes 1 et 2 le problème ne se voyait pas car toutes les parties duraient moins de 101 tours.
+- Choix : maximum à 1000 tours pour le mode `tetus` seulement (constante `MAX_TOURS_TETUS` dans `main.cpp`). C'est encore 10 fois plus que la pire partie observée (101 tours) -> une partie qui l'atteint est bien bloquée.
+- Vérification : la récompense cumulée donne exactement les mêmes chiffres avec 1000 et avec 10 000 tours. Le lancement prend 7 secondes.
 
 ---
 
