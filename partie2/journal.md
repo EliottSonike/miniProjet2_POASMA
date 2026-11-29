@@ -15,7 +15,7 @@ Sommaire :
 
 ### Choix généraux (27/11)
 
-- Langage : C++ comme à la partie 1 (Makefile, src/, un dossier par règle).
+- Langage : C++ comme à la partie 1 (Makefile, src/, un fichier par règle).
 
 - Le jeu :
   - chaque agent porte ROUGE ou BLEU tiré au hasard (50/50) au premier tour
@@ -60,15 +60,19 @@ Le cours (diapo 49) propose quatre règles. On garde la majorité simple et la p
 
 ### Nouvelles règles (étape 2)
 
-Au départ je voulais ajouter WSLS comme dans la partie 1 mais elle ne peut pas converger, alors je suis partit sur aurte chose.
+Au départ je voulais ajouter WSLS comme dans la partie 1 mais elle ne peut pas converger, alors je suis parti sur aurte chose.
 
 **Majorité récente**
 - Fonctionnement : l'agent porte la couleur qu'il a vue le plus souvent parmi ses 5 derniers partenaires. Égalité -> il garde sa couleur.
+- Origine : la majorité simple du cours avec une mémoire limitée aux derniers partenaires au lieu de tout l'historique.
+- Pourquoi 5 : impair -> pas d'égalité une fois la mémoire remplie. Assez petit pour oublier le début et assez grand pour ne pas suivre une seule rencontre.
 - Devrait bien marcher : elle regarde la population telle qu'elle est maintenant -> elle suit plus vite la couleur qui gagne du terrain.
 - Devrait mal marcher : 5 partenaires est un petit échantillon -> l'agent peut changer à tort et la convergence peut être moins sûre.
 
 **Patient**
 - Fonctionnement : l'agent change de couleur seulement s'il a perdu ses 2 dernières rencontres.
+- Origine : WSLS de la partie 1 (perdu -> change) qui ne converge pas ici (voir Impasses). Comme Tit for Two Tats on attend 2 défaites au lieu d'une avant de réagir.
+- Pourquoi 2 : c'est le plus petit nombre qui évite le blocage de WSLS. Plus de défaites -> la minorité changerait trop lentement.
 - Devrait bien marcher : deux défaites de suite indiquent une couleur minoritaire. La minorité perd plus souvent donc change plus souvent -> la majorité grossit.
 - Devrait mal marcher : elle ne regarde que 2 tours. À 50/50 beaucoup d'agents perdent et changent en même temps -> risque d'oscillations.
 
@@ -139,7 +143,7 @@ Commande : `.\teeshirt.exe etape2`
 | Plus forte récompense cumulée | 1000 / 1000 | 25,6        |  9  | 101 |       870 / 915 (95,1 %) |
 | Majorité simple               | 1000 / 1000 | 25,6        |  9  | 101 |       870 / 915 (95,1 %) |
 | Majorité récente              | 1000 / 1000 | 17,7        |  9  |  41 |       865 / 915 (94,5 %) |
-| Patient                       | 1000 / 1000 | 15,0        |  7  |  41 |       847 / 915 (92,6 %) |
+| Patient                       | 1000 / 1000 | 15,0        |  7  |  40 |       847 / 915 (92,6 %) |
 
 **Laquelle converge le plus vite ?** Patient puis Majorité récente puis les règles du cours.
 - Les nouvelles règles sont plus rapides et leur pire cas est plus court.
@@ -169,8 +173,10 @@ Commande : `.\teeshirt.exe etape2`
 - Gains asymétriques : une couleur qui rapporte plus à certains agents (cinéma / concert du cours 4) devient-elle plus souvent la convention ?
 
 **Paramètres**
-- Têtus : 5 agents sur 100 sont ROUGE et ne changent jamais. Tous de la même couleur sinon la convergence serait impossible par définition.
+- Têtus : 5 agents sur 100 sont ROUGE et ne changent jamais. Tous de la même couleur sinon la convergence serait impossible par définition. 5 % -> "une petite part" comme le dit le sujet : assez peu pour que la majorité puisse les ignorer.
 - Gains asymétriques : 20 agents sur 100 gagnent +2 au lieu de +1 quand ils gagnent en ROUGE. Perdre vaut toujours -1.
+  - 20 agents : une minorité qui ne peut pas imposer ROUGE seule mais assez nombreuse pour qu'un effet se voie sur 1000 parties.
+  - +2 : le double du gain normal comme dans cinéma / concert où chacun préfère nettement sa sortie. Gagner en BLEU vaut toujours +1 -> se mettre d'accord reste mieux que perdre (deux équilibres de Nash).
 - Le reste ne change pas : 100 agents, 10 000 tours au maximum, graines 1 à 1000, les 4 règles.
 - Après coup : le maximum est passé à 1000 tours pour les têtus seulement (voir Impasses).
 

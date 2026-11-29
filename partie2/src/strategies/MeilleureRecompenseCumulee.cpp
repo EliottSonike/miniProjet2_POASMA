@@ -14,7 +14,6 @@ Couleur MeilleureRecompenseCumulee::choisir(Couleur couleurActuelle, const Memoi
             totalB += memoireAgent.gains[i];
         }
     }
-    // 3. totalR > totalB -> ROUGE ; totalB > totalR -> BLEU ; égalité -> couleurActuelle
     if (totalR > totalB){
         return Couleur::ROUGE;
     }

@@ -21,13 +21,10 @@ int main(int argc, char* argv[]) {
     }
     std::string mode = argv[1];
 
-    // Une seule graine, et un seul tournoi par execution :
-    // chaque tournoi redonne toujours le meme resultat, quel que soit l'ordre des lancements
     std::mt19937 rng(2052004);
     Gains gains{5, 3, 2, 0};
-    Options options; // par defaut : pas de bruit, horizon connu
+    Options options; 
 
-    // Strategies sans etat interne : un meme objet peut servir dans plusieurs populations
     TitForTat tft;
     TitForTat tft2; // deuxieme joueur TFT pour le test de la diapo
     AllD alld;
