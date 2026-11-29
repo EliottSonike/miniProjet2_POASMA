@@ -1,3 +1,7 @@
 build/
 *.o
 tournoi
+.vscode/
+tournoi.exe
+teeshirt
+teeshirt.exe
