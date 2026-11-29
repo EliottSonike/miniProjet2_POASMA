@@ -186,13 +186,38 @@ Commande : `cd partie2`, `make`, puis `.\teeshirt.exe etape2`
 
 ## 5. Étape 3 : modifier le jeu
 
-### Choix des modifications
+### Choix des modifications (29/11)
 
-### Prédictions (écrites avant de lancer)
+Travail seul -> 2 modifications. Retenues : **Têtus** et **Gains asymétriques**.
+- Mémoire : écartée, la règle Majorité récente (étape 2) teste déjà une mémoire courte.
+- Voisinage : écartée, il faudrait changer toute la formation des paires (grille, voisins libres), trop long pour le temps restant.
+- Têtus : question "une petite minorité qui ne change jamais peut-elle imposer sa couleur, ou empêcher l'accord ?"
+- Gains asymétriques : question "si une couleur rapporte plus à certains agents (cinéma / concert du cours 4), devient-elle la convention plus souvent ?"
+- Les deux sont simples à ajouter : un réglage en plus dans `partie`, un attribut en plus dans `Agent`.
 
-### Modification 1 :
+**Paramètres**
+- Têtus : 5 agents sur 100 (5 %, "une petite part"), tous ROUGE, ils ne changent jamais de couleur. Les 95 autres tirent leur couleur au hasard comme avant.
+  Tous de la même couleur : avec des têtus des deux couleurs, la convergence (tous pareils) serait impossible par définition, il n'y aurait rien à mesurer.
+- Gains asymétriques : 20 agents sur 100 préfèrent ROUGE : gagner en ROUGE leur rapporte +2 au lieu de +1 (gagner en BLEU : +1, perdre : -1 comme avant). Les 80 autres gardent les gains normaux.
+  Comme cinéma / concert (cours 4, diapo 43) : se coordonner reste mieux que perdre, mais une des deux conventions vaut plus pour certains.
+- Le reste ne change pas : N = 100, max 10 000 tours, graines 1 à 1000, les 4 règles.
 
-### Modification 2 :
+### Prédictions (écrites avant de lancer, 29/11)
+
+**Têtus (5 ROUGE qui ne changent jamais)**
+- Quand ROUGE est majoritaire au départ : convergence vers ROUGE comme avant, peut-être un peu plus vite (les têtus poussent dans le même sens).
+- Quand BLEU est majoritaire au départ : les 95 autres devraient quand même finir BLEU (les 5 têtus sont trop peu nombreux pour renverser la majorité), mais les têtus restent ROUGE -> jamais "tous pareils" -> partie non convergée à 10 000 tours.
+- Donc : environ la moitié des parties convergent (celles où ROUGE l'emporte), un peu plus de 50 % peut-être car les têtus aident ROUGE quand le départ est serré.
+- Différence entre règles : Patient pourrait faire changer quelques BLEU de temps en temps (2 défaites de suite contre des têtus), mais pas assez pour renverser la majorité.
+
+**Gains asymétriques (20 agents préfèrent ROUGE)**
+- Majorité, Majorité récente : elles ne regardent pas les gains -> résultats exactement identiques à l'étape 2.
+- Patient : elle ne regarde que les défaites (-1), qui ne changent pas -> résultats exactement identiques à l'étape 2.
+- Plus forte récompense cumulée : c'est la seule règle touchée. Elle n'est plus identique à la majorité (la démonstration de l'étape 1 suppose des gains +1/-1). Les agents qui préfèrent ROUGE comptent leurs victoires en ROUGE double -> ils restent ROUGE plus longtemps -> ROUGE devrait gagner plus souvent qu'à l'étape 1 (plus de 51 %), et la majorité de départ un peu moins souvent quand elle est BLEU. Convergence toujours 100 %.
+
+### Modification 1 : Têtus
+
+### Modification 2 : Gains asymétriques
 
 ### Conclusion de l'étape 3
 
