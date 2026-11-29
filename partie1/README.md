@@ -30,7 +30,7 @@ C:\msys64\usr\bin
 
 ## Compilation
 
-À la racine du dépôt :
+Dans le dossier `partie1/` :
 
 ```bash
 make         # compile l'executable (tournoi sous Linux, tournoi.exe sous Windows)
