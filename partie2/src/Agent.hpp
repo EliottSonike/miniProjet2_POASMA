@@ -12,14 +12,18 @@ public:
     Couleur getCouleurActuelle() const;
     const Memoire& getMemoireAgent() const;
 
-    // ajoute une case à la mémoire : ma couleur, celle du partenaire, le gain (+1 / -1)
     void enregistrer(Couleur couleurPartenaire);
 
-    // demande la nouvelle couleur à la stratégie
     void mettreAJour(std::mt19937& rng);
 
+    // étape 3
+    void rendreTetu();
+    void donnerPreferenceRouge();
+
 private:
-    Couleur couleurActuelle;    // couleur portée en ce moment
-    Memoire memoireAgent;       // tout ce que l'agent a vécu
-    Strategie* strategieAgent;  // non possédée : créée dans main et partagée, pas de delete ici
+    Couleur couleurActuelle;
+    Memoire memoireAgent;
+    Strategie* strategieAgent;
+    bool tetu = false;          // Têtus : ne change jamais de couleur
+    bool prefereRouge = false;  // Gains asymétriques : gagner en ROUGE rapporte +2
 };

@@ -4,19 +4,29 @@
 #include <cstddef>
 #include <numeric>
 
-std::vector<Agent> creerPopulation(int taille, Strategie* strategie, std::mt19937& rng) {
+std::vector<Agent> creerPopulation(int taille, Strategie* strategie, std::mt19937& rng, const Options& options) {
     std::vector<Agent> population;
     population.reserve(taille);
     std::uniform_int_distribution<int> tirage(0,1);
     for (int i = 0; i < taille; i++){
-        int couleur = tirage(rng);
-        if (couleur == 1){
-            population.push_back(Agent(Couleur::ROUGE,strategie));
+        // on tire pour tous les agents, même les têtus : même suite de tirages qu'à l'étape 1 et 2
+        int tire = tirage(rng);
+        Couleur couleur = Couleur::BLEU;
+        if (tire == 1){
+            couleur = Couleur::ROUGE;
         }
-        else{
-            population.push_back(Agent(Couleur::BLEU,strategie));
+        if (i < options.nbTetus){
+            couleur = Couleur::ROUGE;
+        }
 
+        Agent a(couleur, strategie);
+        if (i < options.nbTetus){
+            a.rendreTetu();
         }
+        if (i < options.nbPrefereRouge){
+            a.donnerPreferenceRouge();
+        }
+        population.push_back(a);
     }
     return population;
 }
@@ -50,9 +60,9 @@ bool tousPareils(const std::vector<Agent>& population) {
     return true;
 }
 
-ResultatPartie partie(int taille, int maxTours, Strategie* strategie, unsigned int graine) {
+ResultatPartie partie(int taille, int maxTours, Strategie* strategie, unsigned int graine, const Options& options) {
     std::mt19937 rng(graine);
-    std::vector<Agent> population = creerPopulation(taille, strategie, rng);
+    std::vector<Agent> population = creerPopulation(taille, strategie, rng, options);
 
     int nbR = 0;
     for(size_t i = 0; i < population.size(); i++){

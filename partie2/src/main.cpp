@@ -13,6 +13,8 @@ void afficherUsage() {
     std::cout << "  test   : une partie (graine 1) pour chaque strategie du cours" << std::endl;
     std::cout << "  etape1 : 1000 parties (graines 1 a 1000) pour chaque strategie du cours" << std::endl;
     std::cout << "  etape2 : 1000 parties pour les strategies du cours + MAJORITE_RECENTE et PATIENT" << std::endl;
+    std::cout << "  tetus  : etape2 avec 5 agents ROUGE tetus (ne changent jamais)" << std::endl;
+    std::cout << "  gains  : etape2 avec 20 agents qui gagnent +2 en ROUGE" << std::endl;
 }
 
 void afficherPartie(const std::string& nomStrategie, unsigned int graine, const ResultatPartie& r) {
@@ -28,7 +30,7 @@ void afficherPartie(const std::string& nomStrategie, unsigned int graine, const 
 }
 
 // Joue les graines 1 à NB_GRAINES avec une stratégie et affiche les mesures
-void mesurer(Strategie* strategie) {
+void mesurer(Strategie* strategie, const Options& options = Options()) {
     int nbConverge = 0;
     int sommeTours = 0;
     int minTours = MAX_TOURS;
@@ -38,7 +40,7 @@ void mesurer(Strategie* strategie) {
     int nbMajoriteGagne = 0;   // ... et où c'est elle qui gagne
 
     for (int graine = 1; graine <= NB_GRAINES; graine++) {
-        ResultatPartie r = partie(TAILLE, MAX_TOURS, strategie, graine);
+        ResultatPartie r = partie(TAILLE, MAX_TOURS, strategie, graine, options);
         if (r.converge) {
             nbConverge++;
             sommeTours += r.nbTours;
@@ -96,6 +98,20 @@ int main(int argc, char* argv[]) {
         mesurer(&majorite);
         mesurer(&majoriteRecente);
         mesurer(&patient);
+    } else if (mode == "tetus") {
+        Options options;
+        options.nbTetus = 5;
+        mesurer(&mrc, options);
+        mesurer(&majorite, options);
+        mesurer(&majoriteRecente, options);
+        mesurer(&patient, options);
+    } else if (mode == "gains") {
+        Options options;
+        options.nbPrefereRouge = 20;
+        mesurer(&mrc, options);
+        mesurer(&majorite, options);
+        mesurer(&majoriteRecente, options);
+        mesurer(&patient, options);
     } else {
         afficherUsage();
         return 1;
